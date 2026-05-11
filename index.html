@@ -1,0 +1,703 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --rose: #E8527A;
+    --rose-light: #FBEAF0;
+    --rose-mid: #F4C0D1;
+    --rose-dark: #72243E;
+    --pink-soft: #FDF0F5;
+    --red-accent: #E24B4A;
+    --pastel-bg: #FFF7FA;
+    --text-main: var(--color-text-primary);
+    --text-muted: var(--color-text-secondary);
+    --border: var(--color-border-tertiary);
+  }
+  body { font-family: var(--font-sans); }
+  .app { padding: 0 0 2rem; }
+
+  .header {
+    background: linear-gradient(135deg, #FBEAF0 0%, #FFF0F5 60%, #F4C0D1 100%);
+    border-radius: var(--border-radius-lg);
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 1.25rem;
+    border: 0.5px solid var(--rose-mid);
+    position: relative;
+    overflow: hidden;
+  }
+  .header-title { font-size: 22px; font-weight: 500; color: #72243E; }
+  .header-sub { font-size: 13px; color: #993556; margin-top: 4px; }
+  .header-icons { font-size: 28px; position: absolute; right: 1.5rem; top: 50%; transform: translateY(-50%); opacity: 0.6; }
+
+  .tabs {
+    display: flex; gap: 6px; margin-bottom: 1.25rem; flex-wrap: wrap;
+  }
+  .tab {
+    padding: 7px 14px; border-radius: 20px; border: 0.5px solid var(--rose-mid);
+    background: var(--color-background-primary); color: #993556;
+    font-size: 13px; cursor: pointer; transition: all 0.15s;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .tab.active { background: #E8527A; color: white; border-color: #E8527A; }
+  .tab:hover:not(.active) { background: #FBEAF0; }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .card {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .card-title {
+    font-size: 14px; font-weight: 500; color: #72243E;
+    margin-bottom: 0.75rem; display: flex; align-items: center; gap: 6px;
+  }
+
+  .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 1rem; }
+  .metric {
+    background: #FFF0F5; border-radius: var(--border-radius-md);
+    padding: 0.75rem 1rem; border: 0.5px solid var(--rose-mid);
+    text-align: center;
+  }
+  .metric-label { font-size: 11px; color: #993556; margin-bottom: 4px; }
+  .metric-value { font-size: 20px; font-weight: 500; color: #72243E; }
+  .metric-sub { font-size: 11px; color: #D4537E; margin-top: 2px; }
+
+  .progress-bar-wrap {
+    background: #F4C0D1; border-radius: 999px; height: 14px;
+    margin: 6px 0; overflow: hidden; position: relative;
+  }
+  .progress-bar {
+    height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, #E8527A, #D4537E);
+    transition: width 0.8s ease; min-width: 8px;
+  }
+  .progress-label {
+    display: flex; justify-content: space-between;
+    font-size: 12px; color: #993556; margin-top: 3px;
+  }
+
+  .phase-item {
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-md);
+    padding: 0.75rem 1rem; margin-bottom: 8px;
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .phase-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    margin-top: 5px; flex-shrink: 0;
+  }
+  .phase-active { background: #E8527A; }
+  .phase-pending { background: #F4C0D1; }
+  .phase-done { background: #9FE1CB; }
+
+  .phase-title { font-size: 13px; font-weight: 500; color: var(--text-main); }
+  .phase-detail { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .badge {
+    font-size: 11px; padding: 2px 8px; border-radius: 999px;
+    display: inline-block; margin-left: 6px;
+  }
+  .badge-rose { background: #FBEAF0; color: #993556; }
+  .badge-green { background: #EAF3DE; color: #3B6D11; }
+  .badge-gray { background: var(--color-background-secondary); color: var(--text-muted); }
+
+  .check-row {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 8px 0; border-bottom: 0.5px solid var(--color-border-tertiary);
+  }
+  .check-row:last-child { border-bottom: none; }
+  .check-row input[type=checkbox] {
+    width: 17px; height: 17px; margin-top: 1px;
+    accent-color: #E8527A; flex-shrink: 0; cursor: pointer;
+  }
+  .check-label { font-size: 13px; color: var(--text-main); cursor: pointer; line-height: 1.5; }
+  .check-label.done { text-decoration: line-through; color: var(--text-muted); }
+
+  .day-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; }
+  .day-card {
+    border-radius: var(--border-radius-md);
+    padding: 0.75rem 0.875rem;
+    border: 0.5px solid var(--color-border-tertiary);
+    background: var(--color-background-primary);
+    font-size: 12px;
+  }
+  .day-card.today { border: 1.5px solid #E8527A; }
+  .day-name { font-size: 11px; color: #D4537E; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+  .day-date { font-size: 13px; font-weight: 500; color: var(--text-main); margin: 2px 0; }
+  .day-type { font-size: 11px; color: var(--text-muted); }
+  .day-badge {
+    display: inline-block; padding: 1px 7px; border-radius: 999px;
+    font-size: 11px; margin-top: 5px;
+  }
+  .pp { background: #FBEAF0; color: #993556; }
+  .pl { background: #EAF3DE; color: #3B6D11; }
+
+  .food-group { margin-bottom: 1rem; }
+  .food-group-title {
+    font-size: 12px; font-weight: 500; color: #993556;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    margin-bottom: 6px; display: flex; align-items: center; gap: 5px;
+  }
+  .food-tag {
+    display: inline-block; background: #FFF0F5; color: #72243E;
+    border: 0.5px solid #F4C0D1; border-radius: 999px;
+    padding: 3px 10px; font-size: 12px; margin: 3px;
+  }
+
+  .workout-block {
+    border-radius: var(--border-radius-md);
+    padding: 0.75rem 1rem;
+    margin-bottom: 8px;
+    border-left: 3px solid #E8527A;
+    background: #FFF7FA;
+    border-top: 0.5px solid var(--color-border-tertiary);
+    border-right: 0.5px solid var(--color-border-tertiary);
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+  }
+  .workout-day { font-size: 12px; color: #D4537E; font-weight: 500; }
+  .workout-name { font-size: 13px; font-weight: 500; color: var(--text-main); margin: 2px 0; }
+  .workout-focus { font-size: 12px; color: var(--text-muted); }
+  .exercise-list { margin-top: 8px; }
+  .exercise-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 5px 0; border-bottom: 0.5px solid var(--color-border-tertiary);
+    font-size: 12px;
+  }
+  .exercise-item:last-child { border-bottom: none; }
+  .exercise-name { color: var(--text-main); flex: 1; }
+  .exercise-sets { color: #D4537E; font-weight: 500; white-space: nowrap; margin-left: 8px; }
+
+  .water-tracker { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .water-cup {
+    width: 38px; height: 38px; border-radius: 8px;
+    border: 1.5px solid #93C5FD; background: #EFF6FF;
+    cursor: pointer; transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .water-cup.filled { background: #3B82F6; border-color: #2563EB; }
+  .water-label { font-size: 11px; color: var(--text-muted); margin-top: 6px; }
+
+  .weight-input-row {
+    display: flex; gap: 8px; align-items: center; margin-top: 8px;
+  }
+  .weight-input-row input[type=number] {
+    width: 90px; font-size: 14px; padding: 6px 10px;
+  }
+  .weight-input-row button {
+    font-size: 13px; padding: 6px 14px; cursor: pointer;
+    background: #E8527A; color: white; border: none;
+    border-radius: var(--border-radius-md);
+  }
+  .history-row {
+    display: flex; justify-content: space-between;
+    font-size: 12px; padding: 4px 0;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+  }
+  .history-row:last-child { border-bottom: none; }
+
+  .alert-box {
+    background: #FFF0F5; border: 0.5px solid var(--rose-mid);
+    border-radius: var(--border-radius-md);
+    padding: 0.75rem 1rem; font-size: 12px; color: #72243E;
+    margin-bottom: 10px; display: flex; gap: 8px; align-items: flex-start;
+  }
+  .alert-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+  .section-sep { height: 0.5px; background: var(--color-border-tertiary); margin: 1rem 0; }
+</style>
+
+<div class="app">
+  <h2 class="sr-only">Sistema de Gerenciamento de Emagrecimento - Suellen</h2>
+
+  <div class="header">
+    <div class="header-title"><i class="ti ti-heart" aria-hidden="true"></i> Projeto Recomposição · Suellen</div>
+    <div class="header-sub">Início: 11/05/2026 · Meta: −18,9 kg de gordura corporal · Dukan Adaptada</div>
+    <div class="header-icons">🌸🏋️‍♀️</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showPanel('dashboard')"><i class="ti ti-layout-dashboard" aria-hidden="true"></i> Painel</button>
+    <button class="tab" onclick="showPanel('alimentar')"><i class="ti ti-salad" aria-hidden="true"></i> Alimentação</button>
+    <button class="tab" onclick="showPanel('treino')"><i class="ti ti-barbell" aria-hidden="true"></i> Treino</button>
+    <button class="tab" onclick="showPanel('progresso')"><i class="ti ti-chart-line" aria-hidden="true"></i> Progresso</button>
+    <button class="tab" onclick="showPanel('hoje')"><i class="ti ti-calendar-check" aria-hidden="true"></i> Hoje</button>
+  </div>
+
+  <!-- PAINEL PRINCIPAL -->
+  <div id="panel-dashboard" class="panel active">
+    <div class="metric-grid">
+      <div class="metric">
+        <div class="metric-label">Peso atual</div>
+        <div class="metric-value" id="peso-display">79,3 kg</div>
+        <div class="metric-sub">Início: 79,3 kg</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Gordura atual</div>
+        <div class="metric-value">41,3%</div>
+        <div class="metric-sub">32,8 kg de gordura</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Meta de perda</div>
+        <div class="metric-value">18,9 kg</div>
+        <div class="metric-sub">gordura total</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Progresso geral</div>
+        <div class="metric-value" id="progress-pct">0%</div>
+        <div class="metric-sub">perdido até agora</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-flag" aria-hidden="true"></i> Fases do projeto</div>
+      <div class="phase-item">
+        <div class="phase-dot phase-active"></div>
+        <div>
+          <div class="phase-title">📍 Ponto atual<span class="badge badge-rose">Você está aqui</span></div>
+          <div class="phase-detail">41,3% gordura · 32,8 kg · Peso total 79,3 kg</div>
+        </div>
+      </div>
+      <div class="phase-item">
+        <div class="phase-dot phase-pending"></div>
+        <div>
+          <div class="phase-title">Virada 1 — 35% gordura<span class="badge badge-gray">ago–set 2026</span></div>
+          <div class="phase-detail">−7,8 kg gordura · Peso estimado: 71,5 kg · 12 a 16 semanas</div>
+          <div class="progress-bar-wrap" style="margin-top:6px"><div class="progress-bar" id="pb1" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="phase-item">
+        <div class="phase-dot phase-pending"></div>
+        <div>
+          <div class="phase-title">Virada 2 — 30% gordura<span class="badge badge-gray">out–nov 2026</span></div>
+          <div class="phase-detail">−5,1 kg gordura · Peso estimado: 66,4 kg · +8 a 12 semanas</div>
+        </div>
+      </div>
+      <div class="phase-item">
+        <div class="phase-dot phase-pending"></div>
+        <div>
+          <div class="phase-title">Virada 3 — 27% gordura<span class="badge badge-gray">nov 2026–jan 2027</span></div>
+          <div class="phase-detail">−2,7 kg gordura · Peso estimado: 63,7 kg · +5 a 7 semanas</div>
+        </div>
+      </div>
+      <div class="phase-item">
+        <div class="phase-dot phase-pending"></div>
+        <div>
+          <div class="phase-title">Virada 4 — 25% gordura<span class="badge badge-gray">dez 2026–fev 2027</span></div>
+          <div class="phase-detail">−1,7 kg gordura · Peso estimado: 62,0 kg · +3 a 5 semanas</div>
+        </div>
+      </div>
+      <div class="phase-item">
+        <div class="phase-dot phase-pending"></div>
+        <div>
+          <div class="phase-title">🏆 Meta final — 23% gordura<span class="badge badge-rose">dez 2026–mar 2027</span></div>
+          <div class="phase-detail">−1,6 kg gordura · Peso estimado: 60,4 kg · Total: −18,9 kg de gordura</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-check" aria-hidden="true"></i> Compromissos da virada</div>
+      <div id="compromissos-list"></div>
+    </div>
+  </div>
+
+  <!-- ALIMENTAÇÃO -->
+  <div id="panel-alimentar" class="panel">
+    <div class="card">
+      <div class="card-title"><i class="ti ti-calendar" aria-hidden="true"></i> Calendário 15 dias · início 12/05/2026</div>
+      <div class="day-grid" id="day-grid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-droplet" aria-hidden="true"></i> Rastreador de água do dia</div>
+      <div style="font-size:12px; color:var(--color-text-secondary); margin-bottom:4px">Meta: 2,5 L mínimo · cada copo = ~300 ml</div>
+      <div class="water-tracker" id="water-cups"></div>
+      <div class="water-label" id="water-label">0 / 2,5 L</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-apple" aria-hidden="true"></i> Alimentos permitidos</div>
+      <div class="food-group">
+        <div class="food-group-title"><i class="ti ti-meat" aria-hidden="true"></i> PP e PL · proteínas</div>
+        <span class="food-tag">Patinho / alcatra</span><span class="food-tag">Carne moída magra</span>
+        <span class="food-tag">Tilápia / merluza</span><span class="food-tag">Atum natural</span>
+        <span class="food-tag">Salmão</span><span class="food-tag">Camarão</span>
+        <span class="food-tag">Ovos inteiros</span><span class="food-tag">Claras</span>
+        <span class="food-tag">Frango sem pele</span><span class="food-tag">Peru</span>
+      </div>
+      <div class="food-group">
+        <div class="food-group-title"><i class="ti ti-milk" aria-hidden="true"></i> PP e PL · laticínios</div>
+        <span class="food-tag">Iogurte proteico</span><span class="food-tag">Cottage</span>
+        <span class="food-tag">Ricota</span><span class="food-tag">Quark</span>
+        <span class="food-tag">Requeijão zero</span><span class="food-tag">Minas frescal light</span>
+      </div>
+      <div class="food-group">
+        <div class="food-group-title"><i class="ti ti-leaf" aria-hidden="true"></i> Apenas PL · legumes/verduras</div>
+        <span class="food-tag">Tomate</span><span class="food-tag">Pepino</span>
+        <span class="food-tag">Abobrinha</span><span class="food-tag">Berinjela</span>
+        <span class="food-tag">Brócolis</span><span class="food-tag">Couve-flor</span>
+        <span class="food-tag">Vagem</span><span class="food-tag">Cogumelos</span>
+        <span class="food-tag">Pimentão</span><span class="food-tag">Espinafre / folhas</span>
+      </div>
+      <div class="food-group">
+        <div class="food-group-title"><i class="ti ti-ban" aria-hidden="true"></i> Fora da virada · evitar</div>
+        <span class="food-tag" style="background:#FCEBEB;color:#A32D2D;border-color:#F7C1C1">Álcool 🚫</span>
+        <span class="food-tag" style="background:#FCEBEB;color:#A32D2D;border-color:#F7C1C1">Açúcar</span>
+        <span class="food-tag" style="background:#FCEBEB;color:#A32D2D;border-color:#F7C1C1">Arroz / batata</span>
+        <span class="food-tag" style="background:#FCEBEB;color:#A32D2D;border-color:#F7C1C1">Pão / massas</span>
+        <span class="food-tag" style="background:#FCEBEB;color:#A32D2D;border-color:#F7C1C1">Frituras</span>
+        <span class="food-tag" style="background:#FCEBEB;color:#A32D2D;border-color:#F7C1C1">Frutas (início)</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-clock" aria-hidden="true"></i> Rotina de horários</div>
+      <div id="horarios-list"></div>
+    </div>
+  </div>
+
+  <!-- TREINO -->
+  <div id="panel-treino" class="panel">
+    <div class="metric-grid">
+      <div class="metric"><div class="metric-label">Musculação</div><div class="metric-value">5×</div><div class="metric-sub">por semana</div></div>
+      <div class="metric"><div class="metric-label">Bicicleta</div><div class="metric-value">3×</div><div class="metric-sub">por semana</div></div>
+      <div class="metric"><div class="metric-label">Duração max</div><div class="metric-value">1h30</div><div class="metric-sub">por sessão</div></div>
+      <div class="metric"><div class="metric-label">Tornozelo</div><div class="metric-value">⚠️</div><div class="metric-sub">preservar</div></div>
+    </div>
+    <div id="treinos-list"></div>
+  </div>
+
+  <!-- PROGRESSO -->
+  <div id="panel-progresso" class="panel">
+    <div class="card">
+      <div class="card-title"><i class="ti ti-scale" aria-hidden="true"></i> Registrar peso</div>
+      <div class="weight-input-row">
+        <input type="number" id="peso-input" placeholder="79.0" step="0.1" min="50" max="120" />
+        <button onclick="salvarPeso()"><i class="ti ti-check" aria-hidden="true"></i> Salvar</button>
+      </div>
+      <div class="section-sep"></div>
+      <div id="peso-history"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-ruler" aria-hidden="true"></i> Medidas corporais</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;" id="medidas-grid"></div>
+      <div style="margin-top:10px"><button onclick="salvarMedidas()" style="background:#E8527A;color:white;border:none;padding:7px 16px;border-radius:var(--border-radius-md);font-size:13px;cursor:pointer"><i class="ti ti-check" aria-hidden="true"></i> Salvar medidas</button></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-checklist" aria-hidden="true"></i> Regras de ouro · Suellen</div>
+      <div class="alert-box"><div class="alert-icon"><i class="ti ti-droplet" aria-hidden="true"></i></div><div><b>Água alta</b> · 2,5 L mínimo por dia. Histórico de cálculo renal: prioridade!</div></div>
+      <div class="alert-box"><div class="alert-icon"><i class="ti ti-ban" aria-hidden="true"></i></div><div><b>Álcool zero</b> nos primeiros 15 dias · ideal 30–45 dias. Fator crítico de reganho.</div></div>
+      <div class="alert-box"><div class="alert-icon"><i class="ti ti-chart-bar" aria-hidden="true"></i></div><div><b>Pesagem semanal</b> · usar média, não peso isolado. Peso varia por água e intestino.</div></div>
+      <div class="alert-box"><div class="alert-icon"><i class="ti ti-salt" aria-hidden="true"></i></div><div><b>Sal moderado</b> · evitar embutidos como base diária. Proteger os rins.</div></div>
+    </div>
+  </div>
+
+  <!-- HOJE -->
+  <div id="panel-hoje" class="panel">
+    <div class="card">
+      <div class="card-title"><i class="ti ti-sun" aria-hidden="true"></i> Checklist do dia de hoje</div>
+      <div id="checklist-hoje"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><i class="ti ti-clock" aria-hidden="true"></i> Orientação do dia · Dia 1 (12/05)</div>
+      <div style="font-size:13px;color:var(--color-text-secondary);line-height:1.7">
+        <p style="margin-bottom:6px">📌 <b>Fase:</b> Ataque curto · PP</p>
+        <p style="margin-bottom:6px">🏋️ <b>Treino:</b> Superiores A + Bicicleta (25–35 min)</p>
+        <p style="margin-bottom:6px">🥗 <b>Alimentação:</b> Proteínas permitidas + água. Sem legumes.</p>
+        <p style="margin-bottom:6px">🌾 <b>Farelo de aveia:</b> 1,5 colher sopa</p>
+        <p>💧 <b>Água:</b> 2,5 L mínimo, mirar 3 L (treino + calor)</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const compromissos = [
+  "Álcool zero na virada (primeiros 15–45 dias)",
+  "Treino de musculação 5x por semana",
+  "Bicicleta 3x por semana",
+  "Organização prévia das compras e porções",
+  "Água mínima 2,5 L por dia",
+  "Não usar delivery como saída emocional",
+  "Pesagem semanal com registro",
+];
+
+const dias15 = [
+  {d:"Dia 1",dt:"12/05 Ter",fase:"Ataque",tipo:"PP",treino:"Superiores A + bike"},
+  {d:"Dia 2",dt:"13/05 Qua",fase:"Ataque",tipo:"PP",treino:"Inferiores B"},
+  {d:"Dia 3",dt:"14/05 Qui",fase:"Ataque",tipo:"PP",treino:"Superiores B + bike"},
+  {d:"Dia 4",dt:"15/05 Sex",fase:"Cruzeiro",tipo:"PL",treino:"Inferiores C"},
+  {d:"Dia 5",dt:"16/05 Sáb",fase:"Cruzeiro",tipo:"PL",treino:"Bike/mobilidade"},
+  {d:"Dia 6",dt:"17/05 Dom",fase:"Cruzeiro",tipo:"PP",treino:"Descanso 😴"},
+  {d:"Dia 7",dt:"18/05 Seg",fase:"Cruzeiro",tipo:"PL",treino:"Inferiores A"},
+  {d:"Dia 8",dt:"19/05 Ter",fase:"Cruzeiro",tipo:"PP",treino:"Superiores A + bike"},
+  {d:"Dia 9",dt:"20/05 Qua",fase:"Cruzeiro",tipo:"PL",treino:"Inferiores B"},
+  {d:"Dia 10",dt:"21/05 Qui",fase:"Cruzeiro",tipo:"PP",treino:"Superiores B + bike"},
+  {d:"Dia 11",dt:"22/05 Sex",fase:"Cruzeiro",tipo:"PL",treino:"Inferiores C"},
+  {d:"Dia 12",dt:"23/05 Sáb",fase:"Cruzeiro",tipo:"PL",treino:"Bike/mobilidade"},
+  {d:"Dia 13",dt:"24/05 Dom",fase:"Cruzeiro",tipo:"PP",treino:"Descanso 😴"},
+  {d:"Dia 14",dt:"25/05 Seg",fase:"Cruzeiro",tipo:"PL",treino:"Inferiores A"},
+  {d:"Dia 15",dt:"26/05 Ter",fase:"Cruzeiro",tipo:"PP",treino:"Superiores A + bike"},
+];
+
+const horarios = [
+  {h:"Ao acordar",pp:"Café s/ açúcar liberado",pl:"Café s/ açúcar liberado",agua:"400–500 ml"},
+  {h:"9h–10h",pp:"Ovos, iogurte, queijo leve ou panqueca de farelo",pl:"Mesmo padrão PP",agua:"300 ml"},
+  {h:"12h–14h",pp:"Proteína principal + condimentos",pl:"Proteína + legumes/verduras",agua:"300–500 ml"},
+  {h:"15h–16h30",pp:"Ovo, iogurte, queijo leve, atum",pl:"Mesmo padrão; farelo extra se treino cair",agua:"300 ml"},
+  {h:"Treino",pp:"Água",pl:"Água",agua:"500–750 ml"},
+  {h:"Jantar",pp:"Proteína, omelete, peixe ou carne",pl:"Proteína + legumes",agua:"300–500 ml"},
+  {h:"21h–22h",pp:"Chá / gelatina zero / iogurte se fome real",pl:"Chá / gelatina zero / iogurte se fome real",agua:"200–300 ml"},
+];
+
+const treinos = [
+  {dia:"Segunda",nome:"Inferiores A",foco:"Quadríceps e glúteos",cardio:"Não obrigatório",intensidade:"Alta",exs:[
+    {n:"Agachamento livre / hack / smith",s:"4",r:"8–10"},
+    {n:"Leg press 45°",s:"4",r:"10–12"},
+    {n:"Passada no Smith ou afundo reverso",s:"3",r:"10 cada"},
+    {n:"Cadeira extensora",s:"3",r:"12–15"},
+    {n:"Cadeira abdutora",s:"3",r:"15–20"},
+  ]},
+  {dia:"Terça",nome:"Superiores A + Bike",foco:"Peito, ombros, tríceps e core",cardio:"Bicicleta 25–35 min",intensidade:"Moderada",exs:[
+    {n:"Supino reto ou máquina de peito",s:"4",r:"8–10"},
+    {n:"Desenvolvimento com halteres",s:"3",r:"10–12"},
+    {n:"Elevação lateral",s:"3",r:"12–15"},
+    {n:"Tríceps corda",s:"3",r:"12–15"},
+    {n:"Prancha ou dead bug",s:"3",r:"30–60s"},
+    {n:"🚴 Bicicleta",s:"—",r:"25–35 min"},
+  ]},
+  {dia:"Quarta",nome:"Inferiores B",foco:"Posteriores e glúteos",cardio:"Não obrigatório",intensidade:"Alta",exs:[
+    {n:"Stiff com barra ou halteres",s:"4",r:"8–10"},
+    {n:"Mesa flexora",s:"4",r:"10–12"},
+    {n:"Hip thrust com barra",s:"4",r:"8–12"},
+    {n:"Glúteo no cabo ou máquina",s:"3",r:"12–15 cada"},
+    {n:"Cadeira abdutora",s:"3",r:"15–25"},
+  ]},
+  {dia:"Quinta",nome:"Superiores B + Bike",foco:"Costas, bíceps, core e postura",cardio:"Bicicleta 25–35 min",intensidade:"Moderada",exs:[
+    {n:"Puxada frontal",s:"4",r:"8–12"},
+    {n:"Remada baixa ou máquina",s:"4",r:"8–12"},
+    {n:"Pulldown unilateral",s:"3",r:"10–12 cada"},
+    {n:"Rosca bíceps",s:"3",r:"10–12"},
+    {n:"Face pull ou crucifixo inverso",s:"3",r:"15–20"},
+    {n:"🚴 Bicicleta",s:"—",r:"25–35 min"},
+  ]},
+  {dia:"Sexta",nome:"Inferiores C",foco:"Pernas e glúteos geral",cardio:"Opcional 15–25 min",intensidade:"Moderada/Alta",exs:[
+    {n:"Hack ou agachamento guiado",s:"4",r:"8–10"},
+    {n:"Leg press horizontal ou 45°",s:"3",r:"10–12"},
+    {n:"Cadeira flexora",s:"3",r:"12–15"},
+    {n:"Hip thrust moderado",s:"3",r:"12–15"},
+    {n:"Abdutora ou extensora",s:"3",r:"15–20"},
+  ]},
+  {dia:"Sábado",nome:"Cardio / Mobilidade",foco:"Bicicleta, mobilidade ou aula esporádica",cardio:"Bicicleta 40–60 min",intensidade:"Leve/Moderada",exs:[
+    {n:"🚴 Bicicleta",s:"—",r:"40–60 min"},
+    {n:"Mobilidade: quadril, tornozelo, coluna",s:"1",r:"10–15 min"},
+    {n:"Aula esporádica (jump/step)",s:"—",r:"Opcional ⚠️"},
+  ]},
+  {dia:"Domingo",nome:"Descanso",foco:"Recuperação total",cardio:"Não",intensidade:"Baixa",exs:[]},
+];
+
+const medidas = ["Peso (kg)","Cintura fina (cm)","Abaixo do umbigo (cm)","% Gordura"];
+
+const checklistHoje = [
+  "Beber água ao acordar (400–500 ml)",
+  "Café da manhã proteico",
+  "Almoço âncora com proteína",
+  "Farelo de aveia (1,5 colher sopa)",
+  "Água ≥ 2,5 L ao longo do dia",
+  "Treino: Superiores A",
+  "Bicicleta 25–35 min",
+  "Jantar leve sem delivery",
+  "Sem álcool hoje",
+  "Encerrar dia com chá/gelatina zero",
+];
+
+function showPanel(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+function loadState(key, def) {
+  try { const v = sessionStorage.getItem(key); return v ? JSON.parse(v) : def; } catch(e){ return def; }
+}
+function saveState(key, val) {
+  try { sessionStorage.setItem(key, JSON.stringify(val)); } catch(e){}
+}
+
+function buildCompromissos() {
+  const el = document.getElementById('compromissos-list');
+  const state = loadState('compromissos', {});
+  el.innerHTML = compromissos.map((c,i) => {
+    const checked = state[i] || false;
+    return `<div class="check-row">
+      <input type="checkbox" id="comp${i}" ${checked?'checked':''} onchange="toggleComp(${i})">
+      <label for="comp${i}" class="check-label ${checked?'done':''}">${c}</label>
+    </div>`;
+  }).join('');
+}
+
+function toggleComp(i) {
+  const state = loadState('compromissos', {});
+  state[i] = document.getElementById('comp'+i).checked;
+  saveState('compromissos', state);
+  const lbl = document.querySelector(`label[for="comp${i}"]`);
+  lbl.classList.toggle('done', state[i]);
+}
+
+function buildDayGrid() {
+  const el = document.getElementById('day-grid');
+  const today = new Date();
+  el.innerHTML = dias15.map((d,i) => {
+    const isToday = i === 0;
+    return `<div class="day-card ${isToday?'today':''}">
+      <div class="day-name">${d.d}</div>
+      <div class="day-date">${d.dt}</div>
+      <div class="day-type">${d.treino}</div>
+      <span class="day-badge ${d.tipo.toLowerCase()}">${d.tipo} · ${d.fase}</span>
+    </div>`;
+  }).join('');
+}
+
+function buildWater() {
+  const el = document.getElementById('water-cups');
+  const state = loadState('water', Array(9).fill(false));
+  el.innerHTML = '';
+  for(let i=0;i<9;i++){
+    const div = document.createElement('div');
+    div.className = 'water-cup' + (state[i]?' filled':'');
+    div.innerHTML = state[i] ? '💧' : '🫗';
+    div.onclick = () => toggleWater(i);
+    el.appendChild(div);
+  }
+  updateWaterLabel(state);
+}
+
+function toggleWater(i) {
+  const state = loadState('water', Array(9).fill(false));
+  state[i] = !state[i];
+  saveState('water', state);
+  buildWater();
+}
+
+function updateWaterLabel(state) {
+  const filled = state.filter(Boolean).length;
+  const liters = (filled * 0.3).toFixed(1);
+  document.getElementById('water-label').textContent = `${filled} copos · ${liters} L / meta 2,5 L`;
+}
+
+function buildHorarios() {
+  const el = document.getElementById('horarios-list');
+  el.innerHTML = horarios.map(h => `<div class="check-row">
+    <div style="flex:1">
+      <div style="font-size:12px;color:#D4537E;font-weight:500">${h.h}</div>
+      <div style="font-size:12px;color:var(--color-text-main);margin-top:2px">
+        <span class="badge badge-rose">PP</span> ${h.pp}
+      </div>
+      <div style="font-size:12px;color:var(--color-text-secondary);margin-top:2px">
+        <span class="badge badge-green">PL</span> ${h.pl}
+      </div>
+      <div style="font-size:11px;color:#3B82F6;margin-top:3px">💧 ${h.agua}</div>
+    </div>
+  </div>`).join('');
+}
+
+function buildTreinos() {
+  const el = document.getElementById('treinos-list');
+  el.innerHTML = treinos.map(t => {
+    const exHtml = t.exs.length ? `<div class="exercise-list">${t.exs.map(e=>`
+      <div class="exercise-item">
+        <span class="exercise-name">${e.n}</span>
+        <span class="exercise-sets">${e.s} × ${e.r}</span>
+      </div>`).join('')}</div>` : `<div style="font-size:12px;color:var(--color-text-secondary);margin-top:6px">Recuperação — sem exercícios programados 🌿</div>`;
+    return `<div class="workout-block">
+      <div class="workout-day">${t.dia}</div>
+      <div class="workout-name">${t.nome}</div>
+      <div class="workout-focus">${t.foco} · <span style="color:#D4537E">${t.intensidade}</span></div>
+      ${t.cardio !== 'Não' && t.cardio !== 'Não obrigatório' ? `<div style="font-size:12px;color:#3B6D11;margin-top:3px">🚴 ${t.cardio}</div>` : ''}
+      ${exHtml}
+    </div>`;
+  }).join('');
+}
+
+function buildMedidas() {
+  const el = document.getElementById('medidas-grid');
+  el.innerHTML = medidas.map((m,i) => `<div>
+    <label style="font-size:12px;color:#993556;display:block;margin-bottom:3px">${m}</label>
+    <input type="number" id="med${i}" placeholder="0" step="0.1" style="width:100%;font-size:13px" />
+  </div>`).join('');
+}
+
+function buildPesoHistory() {
+  const el = document.getElementById('peso-history');
+  const history = loadState('peso-history', []);
+  if(!history.length){ el.innerHTML = '<div style="font-size:12px;color:var(--color-text-secondary)">Nenhum registro ainda. Salve seu primeiro peso!</div>'; return; }
+  el.innerHTML = history.slice().reverse().map(r => {
+    const diff = r.diff >= 0 ? `+${r.diff}` : r.diff;
+    const col = r.diff < 0 ? '#3B6D11' : (r.diff > 0 ? '#A32D2D' : '#888');
+    return `<div class="history-row">
+      <span style="color:var(--color-text-secondary)">${r.date}</span>
+      <span style="font-weight:500">${r.peso} kg</span>
+      <span style="color:${col};font-size:12px">${diff} kg</span>
+    </div>`;
+  }).join('');
+}
+
+function salvarPeso() {
+  const val = parseFloat(document.getElementById('peso-input').value);
+  if(!val || val < 40 || val > 200) return;
+  const history = loadState('peso-history', []);
+  const last = history.length ? history[history.length-1].peso : 79.3;
+  const diff = Math.round((val - last) * 10) / 10;
+  const now = new Date();
+  history.push({date: now.toLocaleDateString('pt-BR'), peso: val, diff});
+  saveState('peso-history', history);
+  const perdido = Math.max(0, 79.3 - val);
+  const pct = Math.min(100, Math.round((perdido / 18.9) * 100));
+  document.getElementById('peso-display').textContent = val.toFixed(1) + ' kg';
+  document.getElementById('progress-pct').textContent = pct + '%';
+  document.getElementById('peso-input').value = '';
+  buildPesoHistory();
+}
+
+function salvarMedidas() {
+  const vals = medidas.map((_,i) => parseFloat(document.getElementById('med'+i).value)||null);
+  saveState('medidas', vals);
+  alert('Medidas salvas! ✅');
+}
+
+function buildChecklistHoje() {
+  const el = document.getElementById('checklist-hoje');
+  const state = loadState('checklist-hoje', {});
+  el.innerHTML = checklistHoje.map((c,i) => {
+    const checked = state[i] || false;
+    return `<div class="check-row">
+      <input type="checkbox" id="chk${i}" ${checked?'checked':''} onchange="toggleCheckHoje(${i})">
+      <label for="chk${i}" class="check-label ${checked?'done':''}">${c}</label>
+    </div>`;
+  }).join('');
+}
+
+function toggleCheckHoje(i) {
+  const state = loadState('checklist-hoje', {});
+  state[i] = document.getElementById('chk'+i).checked;
+  saveState('checklist-hoje', state);
+  const lbl = document.querySelector(`label[for="chk${i}"]`);
+  lbl.classList.toggle('done', state[i]);
+}
+
+buildCompromissos();
+buildDayGrid();
+buildWater();
+buildHorarios();
+buildTreinos();
+buildMedidas();
+buildPesoHistory();
+buildChecklistHoje();
+</script>
